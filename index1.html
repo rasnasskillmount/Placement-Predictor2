@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placement Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .box {
+      max-width: 700px;
+      width: 100%;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease;
+    }
+    .box:hover {
+      transform: translateY(-5px);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+      color: #555;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    input:focus, select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+      outline: none;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      margin-top: 20px;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .question {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      border-left: 5px solid #667eea;
+    }
+    .question p {
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .question label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+      font-weight: 400;
+    }
+    .question input[type="radio"] {
+      margin-right: 10px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      font-weight: bold;
+      text-align: center;
+      border-radius: 8px;
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .green { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .yellow { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+    .blue { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background: #667eea;
+      color: white;
+      font-weight: 500;
+    }
+    tr:nth-child(even) {
+      background: #f2f2f2;
+    }
+    .admin-link {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #333;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.3s ease;
+    }
+    .admin-link:hover {
+      background: #555;
+    }
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #ddd;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #667eea;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .icon {
+      margin-right: 8px;
+    }
+    @media (max-width: 768px) {
+      .box {
+        padding: 20px;
+        margin: 10px;
+      }
+      table {
+        font-size: 12px;
+      }
+      th, td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#" class="admin-link" onclick="showAdminDashboard()"><i class="fas fa-cog icon"></i>Admin</a>
+
+<div class="box" id="studentBox">
+  <h2><i class="fas fa-user-graduate icon"></i>Placement Predictor</h2>
+  <label><i class="fas fa-user icon"></i>Student Name</label>
+  <input type="text" id="studentName" placeholder="Enter your full name">
+  
+  <label><i class="fas fa-phone icon"></i>Phone Number</label>
+  <input type="tel" id="studentPhone" placeholder="Enter 10-digit phone number">
+  
+  <button onclick="login()"><i class="fas fa-sign-in-alt icon"></i>Login</button>
+</div>
+
+<div class="box" id="testBox" style="display:none">
+  <h2><i class="fas fa-clipboard-list icon"></i>Take Test</h2>
+  <p id="welcome" style="text-align:center;font-weight:bold;"></p>
+  
+  <label><i class="fas fa-book icon"></i>Select your course:</label>
+  <select id="course" onchange="loadQuestions()">
+    <option value="">-- Select Course --</option>
+    <option value="bsc">BSc</option>
+    <option value="bcom">BCom</option>
+    <option value="bba">BBA</option>
+    <option value="mba">MBA</option>
+    <option value="ba">BA</option>
+  </select>
+  
+  <div class="progress" id="progress" style="display:none;">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  
+  <div id="questions"></div>
+  
+  <button onclick="checkResult()"><i class="fas fa-check icon"></i>Submit Test</button>
+  <button onclick="downloadPDF()"><i class="fas fa-download icon"></i>Download Result PDF</button>
+</div>
+
+<div class="box" id="adminBox" style="display:none">
+  <h2><i class="fas fa-chart-line icon"></i>Admin Dashboard</h2>
+  <label><i class="fas fa-lock icon"></i>Admin Password</label>
+  <input type="password" id="adminPass" placeholder="Enter admin password">
+  <button onclick="loadAdminData()"><i class="fas fa-sign-in-alt icon"></i>Login</button>
+  <table id="dataTable"></table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// QUESTIONS
+const questionBank = {
+  bsc: [
+    {q: "The average of 4 numbers is 20. What is the total sum?", options: ["40", "60", "80", "100"], answer: "80"},
+    {q: "Which skill is best for data-related roles?", options: ["Memorization", "Logical thinking", "Handwriting", "Reading"], answer: "Logical thinking"}
+  ],
+  bcom: [
+    {q: "Cost price is ₹500, profit is 20%. What is the selling price?", options: ["550", "600", "650", "700"], answer: "600"},
+    {q: "Who typically keeps financial records?", options: ["HR", "Marketing", "Accountant", "Sales"], answer: "Accountant"}
+  ],
+  bba: [
+    {q: "Sales increase primarily depends on?", options: ["Design", "Customer needs", "Rules", "Uniform"], answer: "Customer needs"},
+    {q: "What is a key skill for a manager?", options: ["Silence", "Communication", "Luck", "Force"], answer: "Communication"}
+  ],
+  mba: [
+    {q: "If demand increases and supply remains the same, what happens to price?", options: ["Down", "Same", "Up", "Zero"], answer: "Up"},
+    {q: "What is the best KPI for business performance?", options: ["Emails", "Meetings", "Revenue", "Office"], answer: "Revenue"}
+  ],
+  ba: [
+    {q: "What is the best employability skill?", options: ["Memorizing", "Communication", "Avoid teamwork", "Only exams"], answer: "Communication"},
+    {q: "Which career suits someone with good communication skills?", options: ["Data entry", "Content writing", "Repair", "Inventory"], answer: "Content writing"}
+  ]
+};
+
+// LOGIN
+function login() {
+  const name = document.getElementById("studentName").value.trim();
+  const phone = document.getElementById("studentPhone").value.trim();
+  if (!name || !/^[0-9]{10}$/.test(phone)) {
+    alert("Please enter a valid name and 10-digit phone number.");
+    return;
+  }
+  localStorage.setItem("studentName", name);
+  localStorage.setItem("studentPhone", phone);
+  document.getElementById("studentBox").style.display = "none";
+  document.getElementById("testBox").style.display = "block";
+  document.getElementById("welcome").innerText = `Welcome, ${name}! Ready to take the test?`;
+}
+
+// LOAD QUESTIONS
+function loadQuestions() {
+  const c = document.getElementById("course").value;
+  const qDiv = document.getElementById("questions");
+  const progress = document.getElementById("progress");
+  const progressBar = document.getElementById("progressBar");
+  qDiv.innerHTML = "";
+  if (!c) {
+    progress.style.display = "none";
+    return;
+  }
+  progress.style.display = "block";
+  questionBank[c].forEach((item, index) => {
+    let html = `<div class="question"><p>${index + 1}. ${item.q}</p>`;
+    item.options.forEach(opt => {
+      html += `<label><input type="radio" name="q${index}" value="${opt}"> ${opt}</label>`;
+    });
+    html += `</div>`;
+    qDiv.innerHTML += html;
+  });
+  progressBar.style.width = "0%";
+}
+
+// CHECK RESULT
+function checkResult() {
+  const c = document.getElementById("course").value;
+  if (!c) {
+    alert("Please select a course.");
+    return;
+  }
+  let score = 0, total = questionBank[c].length;
+  for (let i = 0; i < total; i++) {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    if (!sel) {
+      alert("Please answer all questions.");
+      return;
+    }
+    if (sel.value === questionBank[c][i].answer) score++;
+  }
+
+  let cls = "blue", msg = "Needs Training";
+  if (score === total) {
+    cls = "green";
+    msg = "Placement Ready";
+  } else if (score >= total - 1) {
+    cls = "yellow";
+    msg = "Almost Ready";
+  }
+
+  if (!document.getElementById("resultDiv")) {
+    let resDiv = document.createElement("div");
+    resDiv.id = "resultDiv";
+    resDiv.className = "result " + cls;
+    resDiv.innerHTML = `<i class="fas fa-trophy icon"></i>Score: ${score}/${total}<br>${msg}`;
+    document.getElementById("testBox").appendChild(resDiv);
+  } else {
+    let resDiv = document.getElementById("resultDiv");
+    resDiv.className = "result " + cls;
+    resDiv.innerHTML = `<i class="fas fa-trophy icon"></i>Score: ${score}/${total}<br>${msg}`;
+  }
+
+  // Save submission to localStorage array
+  const data = {
+    name: localStorage.getItem("studentName"),
+    phone: localStorage.getItem("studentPhone"),
+    course: c,
+    score: score,
+    total: total,
+    date: new Date().toLocaleString()
+  };
+  let all = JSON.parse(localStorage.getItem("allStudents") || "[]");
+  all.push(data);
+  localStorage.setItem("allStudents", JSON.stringify(all));
+  localStorage.setItem("placementResult", JSON.stringify(data));
+}
+
+// DOWNLOAD PDF
+function downloadPDF() {
+  const saved = JSON.parse(localStorage.getItem("placementResult") || "{}");
+  if (!saved.name) {
+    alert("Please submit the test first.");
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Placement Result", 20, 20);
+  doc.setFontSize(12);
+  doc.text(`Name: ${saved.name}`, 20, 40);
+  doc.text(`Phone: ${saved.phone}`, 20, 50);
+  doc.text(`Course: ${saved.course.toUpperCase()}`, 20, 60);
+  doc.text(`Score: ${saved.score}/${saved.total}`, 20, 70);
+  doc.text(`Date: ${saved.date}`, 20, 80);
+  let status = "Needs Training";
+  if (saved.score === saved.total) status = "Placement Ready";
+  else if (saved.score >= saved.total - 1) status = "Almost Ready";
+  doc.text(`Status: ${status}`, 20, 95);
+  doc.save(`Placement_${saved.name}.pdf`);
+}
+
+// ADMIN DASHBOARD
+function showAdminDashboard() {
+  document.getElementById("studentBox").style.display = "none";
+  document.getElementById("testBox").style.display = "none";
+  document.getElementById("adminBox").style.display = "block";
+}
+
+function loadAdminData() {
+  const pass = document.getElementById("adminPass").value;
+  if (pass !== "admin123") {
+    alert("Incorrect password.");
+    return;
+  }
+  const all = JSON.parse(localStorage.getItem("allStudents") || "[]");
+  if (all.length === 0) {
+    alert("No data available yet.");
+    return;
+  }
+  let table = "<tr><th>Name</th><th>Phone</th><th>Course</th><th>Score</th><th>Total</th><th>Date</th></tr>";
+  all.forEach(s => {
+    table += `<tr>
+      <td>${s.name}</td>
+      <td>${s.phone}</td>
+      <td>${s.course.toUpperCase()}</td>
+      <td>${s.score}</td>
+      <td>${s.total}</td>
+      <td>${s.date}</td>
+    </tr>`;
+  });
+  document.getElementById("dataTable").innerHTML = table;
+}
+</script>
+</body>
+</html>
